@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>自分の強み診断</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Zen+Old+Mincho:wght@600;700;900&display=swap">
+<style>
+/* Layout: one narrow column over a dawn sky; each screen is a light "paper" card rising out of the dark. Single deliberate dawn look (not theme-switched). */
+:root{
+  --night:#2b3646; --dusk:#46596e; --mist:#6b7889; --dawn:#f6d9a0; --sun:#f4b061; --amber:#c9652a;
+  --paper:#f6f2ea; --paper-2:#ebe6dc; --ink:#2b3646; --muted:#5f6a6b; --line:#d6cfbf;
+  --display:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --body:"Zen Kaku Gothic New","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--night)}
+body{
+  margin:0;min-height:100vh;font-family:var(--body);color:var(--ink);line-height:1.7;
+  background:
+    radial-gradient(90% 40% at 50% 104%, rgba(255,213,144,.7), rgba(244,176,97,.25) 45%, rgba(244,176,97,0) 75%),
+    linear-gradient(180deg,var(--night) 0%,var(--dusk) 28%,#8fa9c0 52%,#bccfdd 66%,#f6d9a0 80%,#f4b061 91%,#f08a3c 100%);
+  background-attachment:fixed;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:32px 56px;
+}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.brand{color:#e6e9e4;text-align:center;font-size:.8rem;letter-spacing:.3em}
+.card{background:var(--paper);border-radius:28px;padding:32px 24px;box-shadow:0 24px 60px rgba(12,18,24,.35)}
+h1,h2,.type-name{font-family:var(--display);text-wrap:balance;margin:0}
+.sunrise{background:linear-gradient(90deg,#d9712c,#f08a3c 45%,#c25f22);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{appearance:none;border:0;cursor:pointer;font-family:var(--body);font-weight:700;font-size:1.05rem;letter-spacing:.08em;
+  border-radius:999px;padding:16px 28px;color:var(--ink);background:linear-gradient(90deg,#f9dfa8,#f4b061 60%,#f08a3c);box-shadow:0 6px 18px rgba(201,101,42,.25)}
+.btn:focus-visible,.opt:focus-visible,.link:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.link{appearance:none;background:none;border:0;color:var(--muted);font:inherit;font-size:.9rem;text-decoration:underline;cursor:pointer;padding:6px}
+
+/* start */
+#start{text-align:center;display:flex;flex-direction:column;gap:18px;align-items:center}
+#start h1{font-size:2.1rem;line-height:1.35;font-weight:900}
+.lead{margin:0;color:var(--muted);font-size:.98rem}
+.meta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.meta span{font-size:.85rem;font-weight:700;color:var(--paper);background:var(--dusk);border-radius:999px;padding:4px 14px;letter-spacing:.05em}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;text-align:left}
+.types div{background:var(--paper-2);border-radius:12px;padding:8px 12px;font-size:.85rem;font-weight:700;min-width:0}
+.types small{display:block;font-weight:500;color:var(--muted);font-size:.72rem;line-height:1.5}
+
+/* quiz */
+#quiz{display:flex;flex-direction:column;gap:20px}
+.progress{display:flex;align-items:center;gap:12px;font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--paper-2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f6c27a,#f08a3c);transition:width .3s}
+#qtext{font-size:1.25rem;font-weight:700;line-height:1.7;min-height:5.1em;margin:0}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{appearance:none;text-align:left;font:inherit;font-weight:500;font-size:1rem;color:var(--ink);cursor:pointer;
+  background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.opt .dot{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+.opt.on{border-color:var(--amber);background:#fdf0e2}
+.opt.on .dot{border-color:var(--amber);background:var(--amber)}
+@media (hover:hover){.opt:hover{border-color:var(--sun)}}
+
+/* result */
+#result{display:flex;flex-direction:column;gap:22px;text-align:center}
+.you{font-size:.95rem;color:var(--muted);margin:0}
+.type-name{font-size:2.5rem;font-weight:900;line-height:1.2}
+.tagline{font-family:var(--display);font-weight:700;font-size:1.15rem;margin:0}
+.radar{width:100%;max-width:440px;margin:0 auto}
+.rarity{background:var(--ink);color:var(--paper);border-radius:18px;padding:14px 18px;font-size:.95rem}
+.rarity b{color:var(--dawn);font-size:1.2rem}
+.rank{display:flex;flex-direction:column;gap:10px;text-align:left}
+.rank h2{font-size:1.1rem;text-align:center;margin-bottom:4px}
+.row{display:grid;grid-template-columns:8.5em 1fr 2.6em;align-items:center;gap:10px;font-size:.88rem}
+.row .n{font-weight:700;min-width:0}
+.row .t{height:10px;border-radius:99px;background:var(--paper-2);overflow:hidden}
+.row .t i{display:block;height:100%;background:var(--mist)}
+.row.top .t i{background:linear-gradient(90deg,#f6c27a,#f08a3c)}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.next{background:var(--paper-2);border-radius:18px;padding:16px 18px;font-size:.92rem;text-align:left;margin:0}
+.sample-tag{align-self:center;font-size:.78rem;font-weight:700;color:var(--amber);border:1.5px solid var(--amber);border-radius:999px;padding:2px 12px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <section class="card" id="start">
+    <h1>自分の<br><span class="sunrise">強み診断</span></h1>
+    <p class="lead">先生として毎日つかっている10の力から、<br>あなたのいちばんの強みを見つけます。</p>
+    <div class="meta"><span>全30問</span><span>約5分</span><span>10タイプ</span></div>
+    <button class="btn" id="go" type="button">診断をはじめる</button>
+    <div class="types" id="typelist"></div>
+    <button class="link" id="sample" type="button">結果画面の見本を見る</button>
+  </section>
+
+  <section class="card" id="quiz" hidden>
+    <div class="progress"><span id="count">1 / 30</span><div class="bar"><i id="barfill"></i></div></div>
+    <p id="qtext"></p>
+    <div class="opts" id="opts"></div>
+    <button class="link" id="back" type="button">ひとつ前に戻る</button>
+  </section>
+
+  <section class="card" id="result" hidden>
+    <span class="sample-tag" id="sampletag" hidden>見本の結果です</span>
+    <p class="you">あなたは</p>
+    <div><div class="type-name sunrise" id="rname"></div><p class="tagline" id="rtag"></p></div>
+    <svg class="radar" id="radar" viewBox="-80 -40 520 440" role="img" aria-label="10の力のレーダーチャート"></svg>
+    <div class="rarity" id="rarity">同じタイプの人の割合は、<b>データ集計中</b>です</div>
+    <div class="rank"><h2>10の力のスコア</h2><div id="rows"></div></div>
+    <p class="next">タイプごとの詳しい解説（強み・学校の外で活きる仕事・伸ばし方）は、note記事の本文で読めます。</p>
+    <button class="btn" id="again" type="button">もう一度診断する</button>
+  </section>
+</div>
+
+<script>
+// 回答を記録するGoogle Apps ScriptのURL（デプロイ後に貼る）。空のままなら「データ集計中」と表示する。
+const GAS_URL="https://script.google.com/macros/s/AKfycbyKUd84CQxFvlvs911QnbAOvR4RyQag4aF9bscZFY-LZTpSI3IeP5I5v9l7-hVr8vkoSQ/exec";
+const MIN_TOTAL=50; // この人数に届くまでは%を出さない
+const TYPES=[
+ {name:"エンターテイナー",tag:"教室を舞台に変える人",power:"人前で話す力",q:["大勢の前で話すとき、緊張よりも楽しさのほうが大きい","子どもの反応が薄いと、その場で話し方や例を変えて引きつけ直せる","授業の中に、笑いや「おっ」と思わせる仕掛けを入れるのが好きだ"]},
+ {name:"カウンセラー",tag:"心の扉をそっと開く人",power:"傾聴力",q:["子どもが言葉にできない気持ちを、表情やしぐさから感じ取れる","トラブルのとき、まず叱るより先に話を聞こうとする","同僚や保護者から、悩みを打ち明けられることが多い"]},
+ {name:"プロデューサー",tag:"ゼロから形をつくる人",power:"企画力",q:["行事や授業のアイデアを考えているとき、時間を忘れる","前年と同じやり方より、今年の子どもに合わせて作り直したくなる","「こうしたらもっと面白くなる」という案が次々に浮かぶ"]},
+ {name:"イノベーター",tag:"当たり前を、アップデートする人",power:"ICT活用力",q:["新しいアプリや機能が出ると、まず自分で試してみる","同僚から、パソコンや端末のことで頼られることが多い","面倒な作業があると、ツールで楽にできないか考える"]},
+ {name:"コネクター",tag:"人と人をつなぐ人",power:"コミュニケーション力",q:["相手の年齢や立場に合わせて、話し方を自然に切り替えられる","職員室で、立場の違う人どうしの間に入ってまとめる役になりやすい","初めて会う人とも、すぐに打ち解けられる"]},
+ {name:"ディレクター",tag:"ゴールから逆算して、最短ルートを描く人",power:"スケジュール管理力",q:["年間の授業時数や行事の日程から逆算して、計画を立てるのが得意だ","仕事に取りかかる前に、かかる時間や作業量を数字で見積もる","予定が崩れたとき、残りの時間を計算し直して、間に合う道すじを組み立てられる"]},
+ {name:"ナビゲーター",tag:"「難しい」を「やさしい」に変える人",power:"わかりやすく伝える力",q:["難しい内容を、身近なたとえに言いかえるのが得意だ","理解の遅い子がいると、別の説明のしかたを考えるのが苦にならない","子どもどうしで教え合うと理解が深まるように、授業を組み立てられる"]},
+ {name:"クリエイター",tag:"想いを、伝わるカタチにする人",power:"デザイン力",q:["学級通信や掲示物を作るとき、レイアウトや色づかいにこだわる","板書を、終わったときに1枚の作品になるように考えて書く","「伝わる見た目」と「伝わらない見た目」の違いにすぐ気づく"]},
+ {name:"アンバサダー",tag:"学校と社会をつなぐ人",power:"渉外力",q:["外部の施設や地域の方への連絡や交渉を、苦にせずできる","校外学習や行事で、外の人と調整する役を任されることが多い","学校の外の人と話すと、新しい刺激を受けてわくわくする"]},
+ {name:"オーガナイザー",tag:"見えない土台を整える人",power:"事務処理力",q:["お金や書類の管理を、ミスなく正確にこなせる","誰もやりたがらない細かい仕事も、きちんと片づけられる","物や情報が整理されていないと、整えたくなる"]}
+];
+const ROUNDS=[[0,1,2,3,4,5,6,7,8,9],[3,7,1,9,5,0,8,2,6,4],[6,2,8,4,0,9,1,5,3,7]];
+const ORDER=[];ROUNDS.forEach((r,j)=>r.forEach(t=>ORDER.push({t,j})));
+const LABELS=[["とてもあてはまる",5],["ややあてはまる",4],["どちらともいえない",3],["あまりあてはまらない",2],["まったくあてはまらない",1]];
+const $=id=>document.getElementById(id);
+let answers=new Array(ORDER.length).fill(0),cur=0;
+
+$("typelist").innerHTML=TYPES.map(t=>`<div>${t.name}<small>${t.power}</small></div>`).join("");
+LABELS.forEach(([l,v])=>{const b=document.createElement("button");b.type="button";b.className="opt";b.id="opt"+v;b.dataset.v=v;b.innerHTML=`<span class="dot"></span>${l}`;b.onclick=()=>pick(v);$("opts").appendChild(b)});
+
+function show(id){["start","quiz","result"].forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0)}
+function render(){
+  const o=ORDER[cur];$("qtext").textContent=TYPES[o.t].q[o.j];
+  $("count").textContent=`${cur+1} / ${ORDER.length}`;$("barfill").style.width=(cur/ORDER.length*100)+"%";
+  document.querySelectorAll(".opt").forEach(b=>b.classList.toggle("on",+b.dataset.v===answers[cur]));
+  $("back").style.visibility=cur?"visible":"hidden";
+}
+let lock=false;
+function pick(v){if(lock)return;answers[cur]=v;render();lock=true;
+  setTimeout(()=>{lock=false;if(cur<ORDER.length-1){cur++;render()}else finish(answers,false)},220)}
+$("back").onclick=()=>{if(cur>0){cur--;render()}};
+$("go").onclick=()=>{answers.fill(0);cur=0;render();show("quiz")};
+$("again").onclick=()=>show("start");
+$("sample").onclick=()=>{const s=[5,4,4,3,5,3,4,2,3,2, 4,5,4,3,4,2,5,3,2,3, 5,4,3,2,4,3,4,3,3,2];finish(s,true)};
+
+function score(ans){
+  const sum=new Array(10).fill(0),fives=new Array(10).fill(0);
+  ORDER.forEach((o,i)=>{sum[o.t]+=ans[i];if(ans[i]===5)fives[o.t]++});
+  const pct=sum.map(s=>Math.round((s-3)/12*100));
+  let best=0;for(let i=1;i<10;i++){if(pct[i]>pct[best]||(pct[i]===pct[best]&&fives[i]>fives[best]))best=i}
+  return {pct,best};
+}
+function finish(ans,isSample){
+  const {pct,best}=score(ans),T=TYPES[best];
+  $("sampletag").hidden=!isSample;
+  $("rname").textContent=T.name+"タイプ";$("rtag").textContent=T.tag;
+  drawRadar(pct,best);
+  const idx=[...pct.keys()].sort((a,b)=>pct[b]-pct[a]||(a===best?-1:b===best?1:0));
+  $("rows").innerHTML=idx.map((i,k)=>`<div class="row${k<3?" top":""}"><span class="n">${TYPES[i].name}</span><span class="t"><i style="width:${pct[i]}%"></i></span><span class="v">${pct[i]}</span></div>`).join("");
+  $("rarity").innerHTML='同じタイプの人の割合は、<b>データ集計中</b>です';
+  show("result");
+  if(!isSample) rarity(best,pct);
+}
+async function rarity(best,pct){
+  if(!GAS_URL) return;
+  let done=false;try{done=localStorage.getItem("kento_recorded")==="1"}catch(e){}
+  try{
+    const res=done
+      ? await fetch(GAS_URL)
+      : await fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:best,scores:pct})});
+    const data=await res.json();
+    if(!done){try{localStorage.setItem("kento_recorded","1")}catch(e){}}
+    const counts=data.counts||[],total=counts.reduce((a,b)=>a+b,0);
+    if(total<MIN_TOTAL) return;
+    const p=counts[best]/total*100, txt=p<1?"1%未満":(p<10?p.toFixed(1):Math.round(p))+"%";
+    $("rarity").innerHTML=`${TYPES[best].name}タイプは、全体の<b>${txt}</b>です`;
+  }catch(e){}
+}
+function drawRadar(pct,best){
+  const cx=180,cy=180,R=140,n=10,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+  let s="";
+  [25,50,75,100].forEach(g=>{s+=`<polygon points="${[...Array(n)].map((_,i)=>pt(i,R*g/100).join(",")).join(" ")}" fill="${g===100?"#ece6d8":"none"}" stroke="#d6cfbf" stroke-width="1"/>`});
+  for(let i=0;i<n;i++){const[x,y]=pt(i,R);s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#d6cfbf" stroke-width="1"/>`}
+  s+=`<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6c27a"/><stop offset="1" stop-color="#f08a3c"/></linearGradient></defs>`;
+  s+=`<polygon points="${pct.map((p,i)=>pt(i,R*Math.max(p,4)/100).join(",")).join(" ")}" fill="url(#g)" fill-opacity=".55" stroke="#c9652a" stroke-width="2.5" stroke-linejoin="round"/>`;
+  pct.forEach((p,i)=>{const[x,y]=pt(i,R*Math.max(p,4)/100);s+=`<circle cx="${x}" cy="${y}" r="${i===best?6:3.5}" fill="${i===best?"#c9652a":"#2b3646"}"/>`});
+  TYPES.forEach((t,i)=>{const[x,y]=pt(i,R+22);const anchor=Math.abs(x-cx)<8?"middle":x>cx?"start":"end";
+    s+=`<text x="${x}" y="${y+5}" text-anchor="${anchor}" font-size="14" font-weight="${i===best?900:700}" fill="${i===best?"#c9652a":"#2b3646"}" font-family="Zen Kaku Gothic New,Hiragino Sans,sans-serif">${t.name}</text>`});
+  $("radar").innerHTML=s;
+}
+</script>
+</body>
+</html>
