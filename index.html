@@ -135,7 +135,7 @@ const ROUNDS=[[0,1,2,3,4,5,6,7,8,9],[3,7,1,9,5,0,8,2,6,4],[6,2,8,4,0,9,1,5,3,7]]
 const ORDER=[];ROUNDS.forEach((r,j)=>r.forEach(t=>ORDER.push({t,j})));
 const LABELS=[["とてもあてはまる",5],["ややあてはまる",4],["どちらともいえない",3],["あまりあてはまらない",2],["まったくあてはまらない",1]];
 const $=id=>document.getElementById(id);
-let answers=new Array(ORDER.length).fill(0),cur=0;
+let answers=new Array(ORDER.length).fill(0),cur=0,startedAt=0;
 
 $("typelist").innerHTML=TYPES.map(t=>`<div>${t.name}<small>${t.power}</small></div>`).join("");
 LABELS.forEach(([l,v])=>{const b=document.createElement("button");b.type="button";b.className="opt";b.id="opt"+v;b.dataset.v=v;b.innerHTML=`<span class="dot"></span>${l}`;b.onclick=()=>pick(v);$("opts").appendChild(b)});
@@ -151,7 +151,7 @@ let lock=false;
 function pick(v){if(lock)return;answers[cur]=v;render();lock=true;
   setTimeout(()=>{lock=false;if(cur<ORDER.length-1){cur++;render()}else finish(answers,false)},220)}
 $("back").onclick=()=>{if(cur>0){cur--;render()}};
-$("go").onclick=()=>{answers.fill(0);cur=0;render();show("quiz")};
+$("go").onclick=()=>{answers.fill(0);cur=0;startedAt=Date.now();render();show("quiz")};
 $("again").onclick=()=>show("start");
 $("sample").onclick=()=>{const s=[5,4,4,3,5,3,4,2,3,2, 4,5,4,3,4,2,5,3,2,3, 5,4,3,2,4,3,4,3,3,2];finish(s,true)};
 
@@ -171,15 +171,15 @@ function finish(ans,isSample){
   $("rows").innerHTML=idx.map((i,k)=>`<div class="row${k<3?" top":""}"><span class="n">${TYPES[i].name}</span><span class="t"><i style="width:${pct[i]}%"></i></span><span class="v">${pct[i]}</span></div>`).join("");
   $("rarity").innerHTML='同じタイプの人の割合は、<b>データ集計中</b>です';
   show("result");
-  if(!isSample) rarity(best,pct);
+  if(!isSample) rarity(best,pct,Math.round((Date.now()-startedAt)/1000));
 }
-async function rarity(best,pct){
+async function rarity(best,pct,seconds){
   if(!GAS_URL) return;
   let done=false;try{done=localStorage.getItem("kento_recorded")==="1"}catch(e){}
   try{
     const res=done
       ? await fetch(GAS_URL)
-      : await fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:best,scores:pct})});
+      : await fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:best,scores:pct,seconds})});
     const data=await res.json();
     if(!done){try{localStorage.setItem("kento_recorded","1")}catch(e){}}
     const counts=data.counts||[],total=counts.reduce((a,b)=>a+b,0);
