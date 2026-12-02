@@ -66,10 +66,11 @@ h1,h2,.type-name{font-family:var(--display);text-wrap:balance;margin:0}
 #result{display:flex;flex-direction:column;gap:22px;text-align:center}
 .you{font-size:.95rem;color:var(--muted);margin:0}
 .type-name{font-size:2.5rem;font-weight:900;line-height:1.2}
+.type-name span{display:inline-block}
 .tagline{font-family:var(--display);font-weight:700;font-size:1.15rem;margin:0}
 .radar{width:100%;max-width:440px;margin:0 auto}
 .rarity{background:var(--ink);color:var(--paper);border-radius:18px;padding:14px 18px;font-size:.95rem}
-.rarity b{color:var(--dawn);font-size:1.2rem}
+.rarity b{color:var(--dawn);font-size:1.2rem;white-space:nowrap}
 .rank{display:flex;flex-direction:column;gap:10px;text-align:left}
 .rank h2{font-size:1.1rem;text-align:center;margin-bottom:4px}
 .row{display:grid;grid-template-columns:8.5em 1fr 2.6em;align-items:center;gap:10px;font-size:.88rem}
@@ -165,7 +166,7 @@ function score(ans){
 function finish(ans,isSample){
   const {pct,best}=score(ans),T=TYPES[best];
   $("sampletag").hidden=!isSample;
-  $("rname").textContent=T.name+"タイプ";$("rtag").textContent=T.tag;
+  $("rname").innerHTML=`<span>${T.name}</span><span>タイプ</span>`;$("rtag").textContent=T.tag;
   drawRadar(pct,best);
   const idx=[...pct.keys()].sort((a,b)=>pct[b]-pct[a]||(a===best?-1:b===best?1:0));
   $("rows").innerHTML=idx.map((i,k)=>`<div class="row${k<3?" top":""}"><span class="n">${TYPES[i].name}</span><span class="t"><i style="width:${pct[i]}%"></i></span><span class="v">${pct[i]}</span></div>`).join("");
