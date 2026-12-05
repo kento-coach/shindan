@@ -80,6 +80,8 @@ h1,h2,.type-name{font-family:var(--display);text-wrap:balance;margin:0}
 .row.top .t i{background:linear-gradient(90deg,#f6c27a,#f08a3c)}
 .row .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
 .next{background:var(--paper-2);border-radius:18px;padding:16px 18px;font-size:.92rem;text-align:left;margin:0}
+.line-btn{display:block;margin:14px 0 2px;padding:14px 20px;border-radius:999px;background:#06c755;color:#fff;font-weight:700;text-align:center;text-decoration:none;letter-spacing:.06em;box-shadow:0 6px 18px rgba(6,199,85,.25)}
+.line-btn:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 .sample-tag{align-self:center;font-size:.78rem;font-weight:700;color:var(--amber);border:1.5px solid var(--amber);border-radius:999px;padding:2px 12px}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -111,7 +113,7 @@ h1,h2,.type-name{font-family:var(--display);text-wrap:balance;margin:0}
     <svg class="radar" id="radar" viewBox="-80 -40 520 440" role="img" aria-label="10の力のレーダーチャート"></svg>
     <div class="rarity" id="rarity">同じタイプの人の割合は、<b>データ集計中</b>です</div>
     <div class="rank"><h2>10の力のスコア</h2><div id="rows"></div></div>
-    <p class="next">タイプごとの詳しい解説（強み・学校の外で活きる仕事・伸ばし方）は、note記事の本文で読めます。</p>
+    <div class="next"><b>この結果を、もっと詳しく知りたい方へ</b><br>結果のスクショを公式LINEに送ると、15分の無料相談で、あなたの強みの活かし方を一緒に考えます。<a class="line-btn" href="https://lin.ee/y5g9zdG" target="_blank" rel="noopener">公式LINEで相談する</a></div>
     <button class="btn" id="again" type="button">もう一度診断する</button>
   </section>
 </div>
