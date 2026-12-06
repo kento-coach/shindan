@@ -82,6 +82,7 @@ h1,h2,.type-name{font-family:var(--display);text-wrap:balance;margin:0}
 .next{background:var(--paper-2);border-radius:18px;padding:16px 18px;font-size:.92rem;text-align:left;margin:0}
 .line-btn{display:block;margin:14px 0 2px;padding:14px 20px;border-radius:999px;background:#06c755;color:#fff;font-weight:700;text-align:center;text-decoration:none;letter-spacing:.06em;box-shadow:0 6px 18px rgba(6,199,85,.25)}
 .line-btn:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.note-btn{background:#2cb696;box-shadow:0 6px 18px rgba(44,182,150,.25)}
 .sample-tag{align-self:center;font-size:.78rem;font-weight:700;color:var(--amber);border:1.5px solid var(--amber);border-radius:999px;padding:2px 12px}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -113,7 +114,7 @@ h1,h2,.type-name{font-family:var(--display);text-wrap:balance;margin:0}
     <svg class="radar" id="radar" viewBox="-80 -40 520 440" role="img" aria-label="10の力のレーダーチャート"></svg>
     <div class="rarity" id="rarity">同じタイプの人の割合は、<b>データ集計中</b>です</div>
     <div class="rank"><h2>10の力のスコア</h2><div id="rows"></div></div>
-    <div class="next"><b>この結果を、もっと詳しく知りたい方へ</b><br>結果のスクショを公式LINEに送ると、15分の無料相談で、あなたの強みの活かし方を一緒に考えます。<a class="line-btn" href="https://lin.ee/y5g9zdG" target="_blank" rel="noopener">公式LINEで相談する</a></div>
+    <div class="next" id="next"><b>この結果を、もっと詳しく知りたい方へ</b><br>結果のスクショを公式LINEに送ると、15分の無料相談で、あなたの強みの活かし方を一緒に考えます。<a class="line-btn" href="https://lin.ee/y5g9zdG" target="_blank" rel="noopener">公式LINEで相談する</a></div>
     <button class="btn" id="again" type="button">もう一度診断する</button>
   </section>
 </div>
@@ -121,6 +122,10 @@ h1,h2,.type-name{font-family:var(--display);text-wrap:balance;margin:0}
 <script>
 // 回答を記録するGoogle Apps ScriptのURL（デプロイ後に貼る）。空のままなら「データ集計中」と表示する。
 const GAS_URL="https://script.google.com/macros/s/AKfycbyKUd84CQxFvlvs911QnbAOvR4RyQag4aF9bscZFY-LZTpSI3IeP5I5v9l7-hVr8vkoSQ/exec";
+// noteから来た人（URLの最後に ?from=note）には、結果のあとにnoteの該当タイプの解説へ戻るボタンを出す
+const FROM_NOTE=new URLSearchParams(location.search).get("from")==="note";
+const NOTE_URL="https://note.com/major_rail7447/n/n7d3be6627859";
+const NOTE_ANCHORS=["7a554d60-ab83-46d9-b3fa-5683eb79476c","e8d62d19-c96d-454d-bda9-8a3a173129fe","e3249a43-0afe-4aa1-9438-cf5ada59d23e","0af11479-e965-4d55-bd0b-09f8f9f5fc4e","b70271c8-6206-4593-abe5-6c60c2d1b4f8","2ea67c76-d9f1-4fe7-bb7e-09238bd6a2f4","de0a0743-92e1-4dba-aa6e-48d6e0f68681","47c5e7e1-de9b-4c22-8ea8-0d9c0dd9ed34","ca16a7d6-86ee-45b1-8c23-154fdf12e9eb","c786bd38-fa97-4c87-9bd2-c7ab09ba08c7"];
 const MIN_TOTAL=50; // この人数に届くまでは%を出さない
 const TYPES=[
  {name:"エンターテイナー",tag:"教室を舞台に変える人",power:"人前で話す力",q:["大勢の前で話すとき、緊張よりも楽しさのほうが大きい","子どもの反応が薄いと、その場で話し方や例を変えて引きつけ直せる","授業の中に、笑いや「おっ」と思わせる仕掛けを入れるのが好きだ"]},
@@ -173,16 +178,16 @@ function finish(ans,isSample){
   const idx=[...pct.keys()].sort((a,b)=>pct[b]-pct[a]||(a===best?-1:b===best?1:0));
   $("rows").innerHTML=idx.map((i,k)=>`<div class="row${k<3?" top":""}"><span class="n">${TYPES[i].name}</span><span class="t"><i style="width:${pct[i]}%"></i></span><span class="v">${pct[i]}</span></div>`).join("");
   $("rarity").innerHTML='同じタイプの人の割合は、<b>データ集計中</b>です';
+  if(FROM_NOTE) $("next").innerHTML=`<b>${T.name}タイプの活かし方は、noteで</b><br>学校の外で活きる場面や、今日からやってみることを、noteの本文で解説しています。結果のスクショを撮ってから、noteに戻りましょう。<a class="line-btn note-btn" href="${NOTE_URL}#${NOTE_ANCHORS[best]}">noteに戻って、${T.name}タイプの解説を読む</a>`;
   show("result");
   if(!isSample) rarity(best,pct,Math.round((Date.now()-startedAt)/1000));
 }
 async function rarity(best,pct,seconds){
   if(!GAS_URL) return;
+  // 同じ端末の2回目以降も記録する（所要時間を知るため）。ただし割合の計算には入れない（repeat:true）
   let done=false;try{done=localStorage.getItem("kento_recorded")==="1"}catch(e){}
   try{
-    const res=done
-      ? await fetch(GAS_URL)
-      : await fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:best,scores:pct,seconds})});
+    const res=await fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:best,scores:pct,seconds,repeat:done})});
     const data=await res.json();
     if(!done){try{localStorage.setItem("kento_recorded","1")}catch(e){}}
     const counts=data.counts||[],total=counts.reduce((a,b)=>a+b,0);
