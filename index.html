@@ -84,6 +84,14 @@ h1,h2,.type-name{font-family:var(--display);text-wrap:balance;margin:0}
 .line-btn:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 .note-btn{background:#1f1f1f;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 .next b{display:block;text-align:center;margin-bottom:6px}
+.send-top{display:flex;flex-direction:column;gap:2px}
+.send-top p{margin:0;font-size:.85rem;color:var(--muted)}
+.next p{margin:0;text-align:center}
+.next .sub{margin-top:12px;font-size:.82rem;color:var(--muted)}
+.next span,.send-top span{display:inline-block}
+.pc-msg{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:.88rem;text-align:left}
+.pc-msg q{display:block;quotes:none;font-weight:700;margin:4px 0}
+.pc-msg a{color:var(--ink)}
 .sample-tag{align-self:center;font-size:.78rem;font-weight:700;color:var(--amber);border:1.5px solid var(--amber);border-radius:999px;padding:2px 12px}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -112,10 +120,11 @@ h1,h2,.type-name{font-family:var(--display);text-wrap:balance;margin:0}
     <span class="sample-tag" id="sampletag" hidden>見本の結果です</span>
     <p class="you">あなたは</p>
     <div><div class="type-name sunrise" id="rname"></div><p class="tagline" id="rtag"></p></div>
+    <div class="send-top" id="sendtop"><a class="line-btn js-send" href="https://lin.ee/y5g9zdG">結果をLINEで送る</a><p>けんとが読んで、お返事します</p></div>
     <svg class="radar" id="radar" viewBox="-80 -40 520 440" role="img" aria-label="10の力のレーダーチャート"></svg>
     <div class="rarity" id="rarity">同じタイプの人の割合は、<b>データ集計中</b>です</div>
     <div class="rank"><h2>10の力のスコア</h2><div id="rows"></div></div>
-    <div class="next" id="next"><b>この結果、<br>どう感じましたか？</b>結果のスクショを公式LINEに送ってください。けんとが一言コメントを返します。<br>もっと話してみたい方は、15分の無料相談もあります。<a class="line-btn" href="https://lin.ee/y5g9zdG" target="_blank" rel="noopener">公式LINEに結果を送る</a></div>
+    <div class="next" id="next"><b>この結果、<br>当たっていましたか？</b><p><span>下のボタンから、</span><span>そのまま送れます。</span><br><span>けんとが読んで、</span><span>お返事します。</span></p><a class="line-btn js-send" href="https://lin.ee/y5g9zdG">結果をLINEで送る</a><p class="sub"><span>LINEが開いたら、</span><span>送信を押してください。</span><br><span>ひと言そえてもらえると</span><span>うれしいです。</span></p><div class="pc-msg" id="pcmsg" aria-live="polite" hidden></div></div>
     <button class="btn" id="again" type="button">もう一度診断する</button>
   </section>
 </div>
@@ -179,6 +188,7 @@ function finish(ans,isSample){
   const idx=[...pct.keys()].sort((a,b)=>pct[b]-pct[a]||(a===best?-1:b===best?1:0));
   $("rows").innerHTML=idx.map((i,k)=>`<div class="row${k<3?" top":""}"><span class="n">${TYPES[i].name}</span><span class="t"><i style="width:${pct[i]}%"></i></span><span class="v">${pct[i]}</span></div>`).join("");
   $("rarity").innerHTML='同じタイプの人の割合は、<b>データ集計中</b>です';
+  if(FROM_NOTE) $("sendtop").hidden=true; else setSend(T.name);
   if(FROM_NOTE) $("next").innerHTML=`<b>${T.name}タイプの活かし方は、<br>noteで</b>学校の外で活きる場面や、今日からやってみることを、noteの本文で解説しています。結果のスクショを撮ってから、noteに戻りましょう。<a class="line-btn note-btn" href="${NOTE_URL}#${NOTE_ANCHORS[best]}">noteに戻って解説を読む</a>`;
   show("result");
   if(!isSample) rarity(best,pct,Math.round((Date.now()-startedAt)/1000));
@@ -196,6 +206,22 @@ async function rarity(best,pct,seconds){
     const p=counts[best]/total*100, txt=p<1?"1%未満":(p<10?p.toFixed(1):Math.round(p))+"%";
     $("rarity").innerHTML=`${TYPES[best].name}タイプは、全体の<b>${txt}</b>です`;
   }catch(e){}
+}
+// 診断タイプ入りの文を、公式LINEの入力欄に入れて開く（スマホのLINEアプリ用）。PCでは文をコピーして案内を出す
+const LINE_ID="@132lcbdq";
+const IS_PHONE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+function setSend(name){
+  const text=`診断の結果は「${name}タイプ」でした。`;
+  $("pcmsg").hidden=true;
+  document.querySelectorAll(".js-send").forEach(a=>{
+    a.href=IS_PHONE?`https://line.me/R/oaMessage/${encodeURIComponent(LINE_ID)}/?${encodeURIComponent(text)}`:"https://lin.ee/y5g9zdG";
+    a.onclick=IS_PHONE?null:async e=>{
+      e.preventDefault();let ok=false;
+      try{await navigator.clipboard.writeText(text);ok=true}catch(_){}
+      $("pcmsg").innerHTML=`${ok?"この文をコピーしました。":"この文をコピーしてください。"}<q>${text}</q>LINEのトークに貼り付けて送ってください。<br><a href="https://lin.ee/y5g9zdG" target="_blank" rel="noopener">公式LINEを開く</a>`;
+      $("pcmsg").hidden=false;$("pcmsg").scrollIntoView({block:"center"});
+    };
+  });
 }
 function drawRadar(pct,best){
   const cx=180,cy=180,R=140,n=10,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
